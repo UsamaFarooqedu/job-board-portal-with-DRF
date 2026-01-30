@@ -1,0 +1,72 @@
+{% extends 'app1/base.html' %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-body p-4 p-lg-5">
+                <div class="d-flex justify-content-between align-items-start mb-4">
+                    <div>
+                        <h2 class="fw-bold mb-1">{{ job.title }}</h2>
+                        <p class="text-primary fw-medium fs-5 mb-0">
+                            <i class="bi bi-building me-2"></i>{{ job.company.name }}
+                        </p>
+                    </div>
+                    <span class="badge bg-primary rounded-pill fs-6 px-3 py-2">Full Time</span>
+                </div>
+
+                <div class="row mb-4 g-3">
+                    <div class="col-sm-6">
+                        <div class="p-3 bg-light rounded-3">
+                            <small class="text-muted d-block text-uppercase fw-bold mb-1">Location</small>
+                            <div class="fw-medium"><i class="bi bi-geo-alt me-2 text-secondary"></i>{{ job.location }}</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="p-3 bg-light rounded-3">
+                            <small class="text-muted d-block text-uppercase fw-bold mb-1">Salary</small>
+                            <div class="fw-medium"><span class="me-2 text-secondary fw-bold">RS:</span>{{ job.salary }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <h5 class="fw-bold mb-3 border-bottom pb-2">Job Description</h5>
+                <div class="mb-5 text-secondary" style="white-space: pre-line;">
+                    {{ job.description }}
+                </div>
+
+                {% if user.is_authenticated %}
+                    {% if user.is_candidate %}
+                        <div class="card bg-light border-0">
+                            <div class="card-body p-4">
+                                <h5 class="fw-bold mb-3">Apply for this Position</h5>
+                                {% if has_applied %}
+                                    <div class="alert alert-success d-flex align-items-center">
+                                        <i class="bi bi-check-circle-fill fs-4 me-3"></i>
+                                        <div>
+                                            <strong>Application Submitted!</strong>
+                                            <p class="mb-0">You have already applied for this job.</p>
+                                        </div>
+                                    </div>
+                                {% else %}
+                                    <form method="post">
+                                        {% csrf_token %}
+                                        <div class="mb-3">
+                                            <label for="{{ form.cover_letter.id_for_label }}" class="form-label fw-bold">Cover Letter</label>
+                                            {{ form.cover_letter }}
+                                        </div>
+                                        <button type="submit" class="btn btn-primary rounded-pill px-4">Submit Application</button>
+                                    </form>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <div class="alert alert-info">
+                        Please <a href="{% url 'login' %}" class="alert-link">login</a> as a candidate to apply for this job.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
