@@ -48,8 +48,18 @@
                                         </div>
                                     </div>
                                 {% else %}
-                                    <form method="post">
+                                    <form method="post" enctype="multipart/form-data">
                                         {% csrf_token %}
+                                        <div class="mb-3">
+                                            <label for="{{ form.resume.id_for_label }}" class="form-label fw-bold">Resume</label>
+                                            {{ form.resume }}
+                                            <div class="form-text">Upload your resume (PDF, DOC, DOCX)</div>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="{{ form.skills.id_for_label }}" class="form-label fw-bold">Skills</label>
+                                            {{ form.skills }}
+                                            <div class="form-text">List your relevant skills (comma separated)</div>
+                                        </div>
                                         <div class="mb-3">
                                             <label for="{{ form.cover_letter.id_for_label }}" class="form-label fw-bold">Cover Letter</label>
                                             {{ form.cover_letter }}

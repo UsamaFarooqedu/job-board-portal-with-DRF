@@ -20,12 +20,24 @@
         <div class="card border-0 shadow-sm mt-3">
             <div class="card-header bg-white fw-bold py-3">Profile Settings</div>
             <div class="card-body">
+                {% if user.candidate_profile.resume %}
+                <div class="mb-3">
+                    <label class="form-label small fw-bold text-secondary">Current Resume</label>
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-file-earmark-text me-2 text-primary"></i>
+                        <a href="{{ user.candidate_profile.resume.url }}" target="_blank" class="text-decoration-none">{{ user.candidate_profile.resume.name }}</a>
+                    </div>
+                </div>
+                {% endif %}
                 <form method="post" enctype="multipart/form-data">
                     {% csrf_token %}
                     {% for field in profile_form %}
                         <div class="mb-3">
                             <label class="form-label small fw-bold text-secondary">{{ field.label }}</label>
                             {{ field }}
+                            {% if field.errors %}
+                                <div class="text-danger small">{{ field.errors }}</div>
+                            {% endif %}
                         </div>
                     {% endfor %}
                     <button type="submit" class="btn btn-outline-primary btn-sm w-100 rounded-pill">Update Profile</button>
@@ -45,6 +57,7 @@
                         <small class="text-muted">{{ app.applied_at|date:"M d, Y" }}</small>
                     </div>
                     <h6 class="text-secondary mb-2">{{ app.job.company.name }}</h6>
+
                     <p class="mb-1 text-muted small bg-light p-2 rounded">"{{ app.cover_letter }}"</p>
                     <span class="badge bg-success rounded-pill mt-2">Applied</span>
                 </a>

@@ -31,7 +31,7 @@ class Company(models.Model):
 
 class Candidate(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='candidate_profile')
-    resume = models.FileField(upload_to='resumes/', null=True, blank=True)
+    resume = models.FileField(upload_to='resumes/', null=False)
     skills = models.TextField(blank=True, help_text="Comma separated skills")
 
     def __str__(self):
@@ -57,6 +57,8 @@ class Job(models.Model):
 class Application(models.Model):
     job = models.ForeignKey(Job, on_delete=models.CASCADE, related_name='applications')
     candidate = models.ForeignKey(Candidate, on_delete=models.CASCADE, related_name='applications')
+    resume = models.FileField(upload_to='resumes/', null=True, blank=True)
+    skills = models.TextField(blank=True, help_text="Comma separated skills")
     cover_letter = models.TextField()
     applied_at = models.DateTimeField(auto_now_add=True)
 

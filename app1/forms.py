@@ -42,9 +42,10 @@ class CompanyProfileForm(forms.ModelForm):
 class CandidateProfileForm(forms.ModelForm):
     class Meta:
         model = Candidate
-        fields = ('resume',)
+        fields = ('resume', 'skills')
         widgets = {
             'resume': forms.FileInput(attrs={'class': 'form-control'}),
+            'skills': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Comma separated skills'}),
         }
 
 class LoginForm(AuthenticationForm):
@@ -65,7 +66,9 @@ class JobForm(forms.ModelForm):
 class ApplicationForm(forms.ModelForm):
     class Meta:
         model = Application
-        fields = ('cover_letter',)
+        fields = ('cover_letter', 'resume', 'skills')
         widgets = {
             'cover_letter': forms.Textarea(attrs={'class': 'form-control', 'rows': 4, 'placeholder': 'Explain why you are a good fit...'}),
+            'resume': forms.FileInput(attrs={'class': 'form-control'}),
+            'skills': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Comma separated skills'}),
         }

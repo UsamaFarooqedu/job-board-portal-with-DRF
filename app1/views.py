@@ -112,25 +112,38 @@ def job_create(request):
 def job_detail(request, pk):
     job = get_object_or_404(Job, pk=pk)
     has_applied = False
-    if request.user.is_authenticated and request.user.is_candidate:
-        has_applied = Application.objects.filter(job=job, candidate=request.user.candidate_profile).exists()
+    candidate = None
+
+    if request.user.is_candidate:
+        candidate, created = Candidate.objects.get_or_create(
+            user=request.user
+        )
+
+        has_applied = Application.objects.filter(
+            job=job,
+            candidate=candidate
+        ).exists()
 
     if request.method == 'POST' and request.user.is_candidate:
         if has_applied:
-             messages.error(request, "You have already applied.")
+            messages.error(request, "You have already applied.")
         else:
-            form = ApplicationForm(request.POST)
+            form = ApplicationForm(request.POST, request.FILES)
             if form.is_valid():
                 application = form.save(commit=False)
                 application.job = job
-                application.candidate = request.user.candidate_profile
+                application.candidate = candidate
                 application.save()
                 messages.success(request, "Applied successfully!")
                 return redirect('job_detail', pk=pk)
     else:
         form = ApplicationForm()
 
-    return render(request, 'app1/job_detail.html', {'job': job, 'form': form, 'has_applied': has_applied})
+    return render(request, 'app1/job_detail.html', {
+        'job': job,
+        'form': form,
+        'has_applied': has_applied
+    })
 
 @login_required
 def dashboard(request):
@@ -139,6 +152,29 @@ def dashboard(request):
         applications = Application.objects.filter(job__company=request.user.company_profile)
         return render(request, 'app1/dashboard_company.html', {'jobs': jobs, 'applications': applications})
     elif request.user.is_candidate:
-        applications = Application.objects.filter(candidate=request.user.candidate_profile)
-        return render(request, 'app1/dashboard_candidate.html', {'applications': applications})
-    return redirect('home')
+        candidate, created = Candidate.objects.get_or_create(
+            user=request.user
+        )
+
+        applications = Application.objects.filter(candidate=candidate)
+
+        if request.method == 'POST':
+            profile_form = CandidateProfileForm(
+                request.POST,
+                request.FILES,
+                instance=candidate
+            )
+            if profile_form.is_valid():
+                profile_form.save()
+                messages.success(request, 'Profile updated successfully!')
+                return redirect('dashboard')
+        else:
+            profile_form = CandidateProfileForm(instance=candidate)
+
+        return render(request, 'app1/dashboard_candidate.html', {
+            'applications': applications,
+            'profile_form': profile_form
+        })
+    else:
+        return redirect('home')
+    
