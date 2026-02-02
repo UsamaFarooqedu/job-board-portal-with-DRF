@@ -1,10 +1,6 @@
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
-from .views import (
-    UserViewSet, JobViewSet, ApplicationViewSet,
-    home, register_view, login_view, logout_view,
-    job_create, job_detail, dashboard
-)
+from .views import *
 
 router = DefaultRouter()
 router.register(r'users', UserViewSet)
